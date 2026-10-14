@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FMIS | Local Farmer Market</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <a href="/" class="logo">🌿 FMIS</a>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="#products">Market</a>
+            <a href="#about">About Us</a>
+            <a href="#contact">Contact</a>
+        </nav>
+
+        <div class="nav-buttons">
+            <a href="/login" class="login-btn">Consumer Login</a>
+            <a href="/farmer/register" class="register-btn">
+                Join as Farmer
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <span class="tagline">FRESH • LOCAL • NATURAL</span>
+
+            <h1>Connecting Local Farmers with Their Community</h1>
+
+            <p>
+                Discover fresh farm produce, compare local market prices,
+                and support the farmers who grow your food.
+            </p>
+
+            <form class="search-bar" id="searchForm">
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search vegetables, fruits, grains..."
+                    aria-label="Search market products"
+                >
+                <button type="submit">Search</button>
+            </form>
+
+            <div class="hero-buttons">
+                <a href="#products" class="primary-btn">
+                    Explore Market
+                </a>
+                <a href="/farmer/register" class="secondary-btn">
+                    Register as Farmer
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-image">
+            <img
+                src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=85"
+                alt="Green agricultural fields"
+            >
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features" id="about">
+        <div class="feature">
+            <span>🌱</span>
+            <h3>Fresh Produce</h3>
+            <p>Discover fruits and vegetables from local farms.</p>
+        </div>
+
+        <div class="feature">
+            <span>💰</span>
+            <h3>Market Prices</h3>
+            <p>Find product prices and compare available options.</p>
+        </div>
+
+        <div class="feature">
+            <span>🤝</span>
+            <h3>Support Farmers</h3>
+            <p>Help local farmers reach more consumers.</p>
+        </div>
+
+        <div class="feature">
+            <span>📍</span>
+            <h3>Local Markets</h3>
+            <p>Discover farmers and produce in your area.</p>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="products-section" id="products">
+        <div class="section-heading">
+            <span class="tagline">FROM FARM TO COMMUNITY</span>
+            <h2>Explore Farm Products</h2>
+            <p>Discover popular products available in local markets.</p>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+
+            <article class="product-card" data-name="Tomatoes">
+                <img
+                    src="https://images.unsplash.com/photo-1546094096-0df4bcaaa337?auto=format&fit=crop&w=600&q=80"
+                    alt="Fresh tomatoes"
+                >
+                <div class="product-info">
+                    <span class="category">Vegetables</span>
+                    <h3>Fresh Tomatoes</h3>
+                    <p>Fresh produce from local farms.</p>
+                    <div class="product-bottom">
+                        <span class="price">Check local price</span>
+                        <button class="view-btn"
+                                data-product="Tomatoes">Explore</button>
+                    </div>
+                </div>
+            </article>
+
+            <article class="product-card" data-name="Mangoes">
+                <img
+                    src="https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=600&q=80"
+                    alt="Ripe mangoes"
+                >
+                <div class="product-info">
+                    <span class="category">Fruits</span>
+                    <h3>Fresh Mangoes</h3>
+                    <p>Explore seasonal fruit availability.</p>
+                    <div class="product-bottom">
+                        <span class="price">Check local price</span>
+                        <button class="view-btn"
+                                data-product="Mangoes">Explore</button>
+                    </div>
+                </div>
+            </article>
+
+            <article class="product-card" data-name="Rice">
+                <img
+                    src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80"
+                    alt="Rice grains"
+                >
+                <div class="product-info">
+                    <span class="category">Grains</span>
+                    <h3>Quality Rice</h3>
+                    <p>Discover grains offered by local farmers.</p>
+                    <div class="product-bottom">
+                        <span class="price">Check local price</span>
+                        <button class="view-btn"
+                                data-product="Rice">Explore</button>
+                    </div>
+                </div>
+            </article>
+
+        </div>
+
+        <p id="noResults" class="no-results" hidden>
+            No matching products found. Try another search.
+        </p>
+    </section>
+
+    <!-- Farmer Call to Action -->
+    <section class="farmer-banner">
+        <div>
+            <span class="tagline">GROW YOUR OPPORTUNITIES</span>
+            <h2>Are You a Local Farmer?</h2>
+            <p>
+                Register with FMIS to showcase your products and connect
+                with consumers in your community.
+            </p>
+        </div>
+
+        <a href="/farmer/register" class="primary-btn">
+            Register Today →
+        </a>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div>
+            <a href="/" class="logo footer-logo">🌿 FMIS</a>
+            <p>Connecting farmers, markets and consumers.</p>
+        </div>
+
+        <div class="footer-links">
+            <a href="/">Home</a>
+            <a href="#products">Market</a>
+            <a href="/login">Consumer Login</a>
+            <a href="/farmer/register">Farmer Registration</a>
+        </div>
+
+        <p class="copyright">
+            © 2026 Local Farmer Market Information System
+        </p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
