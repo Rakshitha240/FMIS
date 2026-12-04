@@ -17,7 +17,8 @@ class Settings(BaseSettings):
     secret_key: str = "dev-only-change-me"
     access_token_minutes: int = 60 * 24
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
-    seed_on_start: bool = True
+    # Disabled by default; enable explicitly for local development only.
+    seed_on_start: bool = False
 
     auth_cookie_name: str = "fmis_session"
     csrf_cookie_name: str = "fmis_csrf"

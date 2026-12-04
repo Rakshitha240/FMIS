@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error | FMIS{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Something went wrong</h1>
+    <p>An unexpected server error occurred. Please try again later.</p>
+    <p><a href="{{ url_for('home.index') }}">Return to the home page</a></p>
+</section>
+{% endblock %}

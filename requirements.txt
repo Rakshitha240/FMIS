@@ -1,0 +1,12 @@
+# Core framework and database/ORM support
+Flask==3.1.3
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.1.0
+Flask-Login==0.6.3
+SQLAlchemy==2.1.4
+
+# PostgreSQL driver (binary wheel, no system libraries needed)
+psycopg[binary]==3.3.6
+
+# Loads .env into environment variables
+python-dotenv==1.2.4
