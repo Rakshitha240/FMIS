@@ -28,7 +28,7 @@ full-stack scaffold (December 2026).
 | Product browsing, search, category filters | ✅ Working |
 | Farmer dashboard + product CRUD | ✅ Working |
 | Responsive React UI | ✅ Working |
-| Automated tests | ⬜ Not started |
+| Automated tests (backend + frontend) | ✅ Working |
 | Orders / payments / messaging | ⬜ Planned |
 | Image uploads / maps / ratings | ⬜ Planned |
 | Production deployment | ⬜ Planned |
@@ -42,7 +42,9 @@ full-stack scaffold (December 2026).
   replaced before production.
 - Cookie settings (`COOKIE_SECURE`, `COOKIE_SAMESITE`) must be reviewed before
   deploying to a non-localhost or cross-origin environment.
-- No automated test suite or database migrations yet.
+- The root `tests/` directory contains legacy Flask-phase tests that do not
+  cover the current FastAPI/React application; the active suites live in
+  `backend/tests/` and alongside the frontend source.
 
 ---
 
@@ -64,7 +66,7 @@ full-stack scaffold (December 2026).
 | API docs | **Swagger UI / ReDoc** (built into FastAPI) | Interactive endpoint docs |
 
 **Recommended production additions:** PostgreSQL, Alembic migrations, Docker,
-pytest + httpx, a reverse proxy (Nginx/Caddy), and object storage for product
+coverage reporting, a reverse proxy (Nginx/Caddy), and object storage for product
 images.
 
 ---
@@ -73,11 +75,15 @@ images.
 
 ```text
 FMIS/
+├── .github/workflows/tests.yml  # CI: backend + frontend test jobs
 ├── index.html              # Original static prototype (reference only)
 ├── README.md
 ├── backend/
 │   ├── requirements.txt
+│   ├── requirements-dev.txt
+│   ├── pytest.ini
 │   ├── .env.example
+│   ├── tests/              # Pytest API suite (isolated SQLite)
 │   └── app/
 │       ├── main.py         # FastAPI app, CORS, health check
 │       ├── config.py       # Environment settings
@@ -93,15 +99,52 @@ FMIS/
 │           └── products.py
 └── frontend/
     ├── package.json
-    ├── vite.config.js      # /api proxy → localhost:8000
+    ├── vite.config.js      # /api proxy → localhost:8000, Vitest config
     └── src/
         ├── api.js
+        ├── api.test.js
         ├── App.jsx
+        ├── App.test.jsx
         ├── styles.css
+        ├── test/setup.js   # Testing Library setup
         ├── context/AuthContext.jsx
-        ├── components/
+        ├── components/     # includes ProductCard.test.jsx
         └── pages/
 ```
+
+---
+
+## Testing
+
+### Backend API
+
+```powershell
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+The suite uses pytest + FastAPI's `TestClient` (httpx) against a fresh
+in-memory SQLite database per test. It covers health/OpenAPI endpoints, auth
+(register, login, logout, HttpOnly session cookies, CSRF, bearer compatibility),
+farmer permissions, and product CRUD/filtering/ownership. The development
+`fmis.db` is never touched.
+
+### Frontend
+
+```powershell
+cd frontend
+npm install
+npm test          # single run
+npm run test:watch
+```
+
+Vitest + React Testing Library + jsdom cover the API client (CSRF headers,
+credentials, error handling), product rendering, auth context/navbar behaviour,
+login navigation, and protected routes.
+
+Both suites run automatically on pull requests and pushes to `main` via
+`.github/workflows/tests.yml`.
 
 ---
 
@@ -202,8 +245,8 @@ User 1 ── 0..1 Farmer 1 ── * Product
 
 ## Suggested next steps
 
-1. **Tests:** pytest + httpx against an isolated SQLite database; add frontend
-   smoke tests with Vitest.
+1. **Coverage:** enforce coverage thresholds and add end-to-end buyer/farmer
+   flows against a running API.
 2. **Migrations:** introduce Alembic before changing the schema.
 3. **Production database:** move to PostgreSQL via `DATABASE_URL`.
 4. **Security:** rotate `SECRET_KEY`, shorten token lifetime, add refresh tokens,
