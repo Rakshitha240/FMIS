@@ -207,7 +207,7 @@ CORS setup is needed in development.
 | `POST` | `/api/auth/login` | Public | Form login (`username` = email) |
 | `POST` | `/api/auth/logout` | Cookie | End the current session |
 | `GET` | `/api/auth/me` | Cookie | Current user |
-| `GET` | `/api/products` | Public | List/search (`search`, `category`, `farmer_id`) |
+| `GET` | `/api/products` | Public | List/search (`search`, `category`, `farmer_id`, `skip`, `limit`) |
 | `GET` | `/api/products/categories` | Public | Distinct categories |
 | `GET` | `/api/products/{id}` | Public | Product details |
 | `POST` | `/api/products` | Farmer (cookie + CSRF) | Create listing |
@@ -225,6 +225,9 @@ backend names are changed); the frontend does this automatically. Login expects
 `application/x-www-form-urlencoded` with `username` and `password`. Existing
 Bearer tokens are still accepted by the API for compatibility, but login no
 longer returns a token in the response body.
+
+Product listing pagination accepts `skip` from `0` to `100000` and `limit`
+from `1` to `200` (default `100`). Invalid pagination values return `422`.
 
 ---
 

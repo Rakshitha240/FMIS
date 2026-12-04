@@ -1,4 +1,8 @@
-"""Product browsing, filtering, CRUD, and ownership tests."""
+"""Product browsing, filtering, pagination bounds, CRUD, and ownership tests."""
+
+import pytest
+
+from app.routers.products import MAX_LIMIT, MAX_SKIP
 
 from .utils import csrf_headers, register_user
 
@@ -266,3 +270,49 @@ def test_farmer_cannot_delete_another_farmers_product(client_factory):
 
     assert response.status_code == 403
     assert owner.get(f"/api/products/{product['id']}").status_code == 200
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "skip=-1",
+        f"skip={MAX_SKIP + 1}",
+        "limit=0",
+        "limit=-1",
+        f"limit={MAX_LIMIT + 1}",
+        "skip=not-a-number",
+        "limit=not-a-number",
+        "farmer_id=0",
+        "search=" + ("a" * 121),
+        "category=" + ("a" * 61),
+    ],
+)
+def test_product_listing_rejects_invalid_query_values(client, query):
+    response = client.get(f"/api/products?{query}")
+
+    assert response.status_code == 422, response.text
+
+
+def test_product_listing_allows_pagination_boundaries(client):
+    register_user(client, email="farmer@example.com", role="farmer")
+    for index in range(3):
+        then_create(client, name=f"Product {index}")
+
+    assert client.get("/api/products?skip=0").status_code == 200
+
+    minimum = client.get("/api/products?limit=1")
+    maximum = client.get(f"/api/products?limit={MAX_LIMIT}")
+
+    assert minimum.status_code == 200
+    assert len(minimum.json()) == 1
+    assert maximum.status_code == 200
+
+
+def test_product_listing_ignores_blank_search(client):
+    register_user(client, email="farmer@example.com", role="farmer")
+    then_create(client, name="Only Product")
+
+    response = client.get("/api/products?search=%20%20%20")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
