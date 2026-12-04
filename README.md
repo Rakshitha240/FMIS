@@ -1,165 +1,228 @@
- #  Local Farmer Market Information System
+# Local Farmer Market Information System (FMIS)
 
-##  Project Overview
+The **Local Farmer Market Information System** is a digital platform that connects
+**local farmers directly with consumers**. It publishes available crops, prices,
+farmer contact details, and farm locations so consumers can buy fresh produce
+without depending on middlemen.
 
-The **Local Farmer Market Information System** is a digital platform designed to connect **farmers directly with consumers**.
-
-The system provides information about:
--  Available crops
--  Crop prices
--  Farmer contact information
--  Location of farmers
--  Products available in the local market
-
-The main goal of this project is to make it easier for consumers to find fresh agricultural products directly from local farmers while helping farmers reach customers without depending completely on middlemen.
+- **Aim:** connect local farmers and consumers around crop availability, prices,
+  locations, and direct contact.
+- **Users:** farmers publish produce; consumers browse, compare, and contact farms.
+- **Core flow:** register → farmer adds produce → consumer searches → views product
+  and farm → contacts the farmer directly.
 
 ---
 
-## Aim
+## Project status
 
-To develop a digital platform that connects **local farmers and consumers** by providing information about crop availability, prices, locations, and farmer contact details.
+**Stage:** early MVP, recently migrated from a single static page to a working
+full-stack scaffold (December 2026).
 
----
+| Area | Status |
+| --- | --- |
+| Project definition (README) | ✅ Complete |
+| Original static homepage prototype (`index.html`) | ✅ Preserved for reference |
+| Python REST API | ✅ Working |
+| Database models + demo seed data | ✅ Working |
+| Registration / login (JWT) | ✅ Working |
+| Product browsing, search, category filters | ✅ Working |
+| Farmer dashboard + product CRUD | ✅ Working |
+| Responsive React UI | ✅ Working |
+| Automated tests | ⬜ Not started |
+| Orders / payments / messaging | ⬜ Planned |
+| Image uploads / maps / ratings | ⬜ Planned |
+| Production deployment | ⬜ Planned |
 
-##  Problem Statement
+### Known gaps
 
-Local farmers often face difficulties in reaching customers directly. Consumers also find it difficult to know:
-
-- What crops are currently available
-- Where the crops are available
-- Current crop prices
-- How to contact farmers directly
-
-Traditional methods of selling agricultural products can involve multiple intermediaries, which may reduce the profit received by farmers.
-
-Therefore, there is a need for a simple digital platform that connects farmers directly with consumers.
-
----
-
-##  Objectives
-
-1. To connect local farmers directly with consumers.
-2. To provide information about available crops and products.
-3. To display crop prices clearly.
-4. To provide farmer contact information.
-5. To help consumers find farmers based on location.
-6. To reduce dependency on intermediaries.
-7. To make local agricultural products easier to discover.
+- The root `index.html` is the original prototype and references Flask `url_for`
+  assets that never existed. It is kept only as a design reference; the live app
+  is now `frontend/`.
+- Authentication uses a development secret and local SQLite database. Both must be
+  replaced before production.
+- No automated test suite or database migrations yet.
 
 ---
 
-##  Methodology
+## Technology stack
 
-The project follows these major steps:
+| Layer | Technology | Purpose |
+| --- | --- | --- |
+| Frontend | **React 19** | Component-based UI |
+| Frontend build | **Vite 7** | Dev server, fast builds, API proxy |
+| Routing | **React Router 7** | Client-side pages and protected routes |
+| Styling | **Modern CSS** (custom design tokens) | Responsive, dependency-free styling |
+| HTTP | **Fetch API** | Calls the REST API |
+| Backend | **Python 3.12+ / FastAPI** | Typed REST API, automatic OpenAPI docs |
+| ASGI server | **Uvicorn** | Local and production server |
+| Validation | **Pydantic v2** | Request/response schemas |
+| ORM | **SQLAlchemy 2** | Database models and queries |
+| Database | **SQLite** (dev) → **PostgreSQL** (prod) | Persistent storage |
+| Auth | **JWT (PyJWT) + PBKDF2-SHA256** | Stateless login, password hashing |
+| API docs | **Swagger UI / ReDoc** (built into FastAPI) | Interactive endpoint docs |
 
-### 1. Data Collection
-Information about farmers, crops, prices, locations, and contact details is collected.
-
-### 2. Requirement Analysis
-The requirements of both farmers and consumers are identified.
-
-### 3. System Design
-The website structure, user interface, database, and navigation flow are designed.
-
-### 4. Development
-The website is developed using suitable web technologies and integrated with the required database.
-
-### 5. Testing
-The system is tested to ensure that users can view crop information, prices, farmer details, and other features correctly.
-
-### 6. Deployment
-After successful testing, the website can be deployed for users.
-
----
-
-##  Users
-
-###  Farmer
-
-Farmers can provide information about their products, such as:
-
-- Farmer name
-- Crop/product name
-- Quantity available
-- Price
-- Location
-- Contact information
-
-###  Consumer
-
-Consumers can:
-
-- Browse available crops
-- Check prices
-- Search for products
-- View farmer details
-- Find farmers based on location
-- Contact farmers directly
+**Recommended production additions:** PostgreSQL, Alembic migrations, Docker,
+pytest + httpx, a reverse proxy (Nginx/Caddy), and object storage for product
+images.
 
 ---
 
-## Expected Benefits
-The proposed system can provide benefits to both farmers and consumers.
-
-## Benefits for Farmers
-Better access to local customers
-Direct communication with consumers
-Improved product visibility
-Reduced dependency on intermediaries
-Better opportunity to receive fair prices
-
-## Benefits for Consumers
-Easy access to local agricultural products
-Ability to compare prices
-Information about product availability
-Ability to find nearby farmers
-Direct communication with farmers
-
-----
-
-##  System Workflow
+## Repository structure
 
 ```text
-             START
-               ↓
-        Open Website
-               ↓
-        User Registration/
-             Login
-               ↓
-       ┌───────┴───────┐
-       ↓               ↓
-    Farmer          Consumer
-       ↓               ↓
- Add Crop Details   Search Crops
-       ↓               ↓
- Add Price &       View Available
- Location             Crops
-       ↓               ↓
- Store Information  View Price
-       ↓               ↓
-       └───────┬───────┘
-               ↓
-        View Farmer/
-       Product Details
-               ↓
-       Contact Farmer
-               ↓
-              END
+FMIS/
+├── index.html              # Original static prototype (reference only)
+├── README.md
+├── backend/
+│   ├── requirements.txt
+│   ├── .env.example
+│   └── app/
+│       ├── main.py         # FastAPI app, CORS, health check
+│       ├── config.py       # Environment settings
+│       ├── database.py     # Engine, session, Base
+│       ├── models.py       # User, Farmer, Product
+│       ├── schemas.py      # Pydantic request/response models
+│       ├── security.py     # Password hashing + JWT
+│       ├── deps.py         # Auth dependencies
+│       ├── seed.py         # Demo data
+│       └── routers/
+│           ├── auth.py
+│           ├── farmers.py
+│           └── products.py
+└── frontend/
+    ├── package.json
+    ├── vite.config.js      # /api proxy → localhost:8000
+    └── src/
+        ├── api.js
+        ├── App.jsx
+        ├── styles.css
+        ├── context/AuthContext.jsx
+        ├── components/
+        └── pages/
+```
 
-## Expected Benefits
-The proposed system can provide benefits to both farmers and consumers.
+---
 
-## Benefits for Farmers
-Better access to local customers
-Direct communication with consumers
-Improved product visibility
-Reduced dependency on intermediaries
-Better opportunity to receive fair prices
+## Getting started
 
-## Benefits for Consumers
-Easy access to local agricultural products
-Ability to compare prices
-Information about product availability
-Ability to find nearby farmers
-Direct communication with farmers
+### 1. Backend
+
+```powershell
+cd backend
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+uvicorn app.main:app --reload
+```
+
+On macOS/Linux use `python3 -m venv .venv`, `source .venv/bin/activate`, and
+`cp .env.example .env`.
+
+- API: <http://127.0.0.1:8000>
+- Interactive docs: <http://127.0.0.1:8000/docs>
+- Health check: <http://127.0.0.1:8000/api/health>
+
+The database tables and demo data are created automatically on first start. To
+seed manually, run `python -m app.seed`.
+
+### 2. Frontend
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173>. Vite proxies `/api` requests to the backend, so no
+CORS setup is needed in development.
+
+### Demo accounts
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Farmer | `ramesh@fmis.dev` | `farmer123` |
+| Farmer | `lakshmi@fmis.dev` | `farmer123` |
+| Consumer | `asha@fmis.dev` | `consumer123` |
+
+---
+
+## API overview
+
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | Public | Health check |
+| `POST` | `/api/auth/register` | Public | Register consumer or farmer |
+| `POST` | `/api/auth/login` | Public | Form login (`username` = email) |
+| `GET` | `/api/auth/me` | Bearer | Current user |
+| `GET` | `/api/products` | Public | List/search (`search`, `category`, `farmer_id`) |
+| `GET` | `/api/products/categories` | Public | Distinct categories |
+| `GET` | `/api/products/{id}` | Public | Product details |
+| `POST` | `/api/products` | Farmer | Create listing |
+| `PATCH` | `/api/products/{id}` | Farmer (owner) | Update listing |
+| `DELETE` | `/api/products/{id}` | Farmer (owner) | Delete listing |
+| `GET` | `/api/farmers` | Public | List farms and their produce |
+| `GET` | `/api/farmers/{id}` | Public | Farm details |
+| `GET` | `/api/farmers/me` | Farmer | Own farm profile |
+| `GET` | `/api/farmers/me/products` | Farmer | Own listings |
+
+Auth uses `Authorization: Bearer <token>`. Login expects
+`application/x-www-form-urlencoded` with `username` and `password`.
+
+---
+
+## Data model
+
+```text
+User 1 ── 0..1 Farmer 1 ── * Product
+  id          id              id
+  name        user_id         farmer_id
+  email       farm_name       name
+  password    location        category
+  role        phone           price / unit
+              bio             quantity_available
+                              description / image_url
+```
+
+---
+
+## Suggested next steps
+
+1. **Tests:** pytest + httpx against an isolated SQLite database; add frontend
+   smoke tests with Vitest.
+2. **Migrations:** introduce Alembic before changing the schema.
+3. **Production database:** move to PostgreSQL via `DATABASE_URL`.
+4. **Security:** rotate `SECRET_KEY`, shorten token lifetime, add refresh tokens,
+   rate-limit login, and enforce HTTPS.
+5. **Features:** shopping enquiries/orders, farmer messaging, image uploads,
+   map-based search, ratings, and price history.
+6. **Deployment:** containerise both apps, serve the built frontend through a CDN
+   or reverse proxy, and deploy the API to a managed host.
+
+---
+
+## Original project description
+
+The system provides information about available crops, crop prices, farmer
+contact information, farmer locations, and products available in the local
+market. Its main goal is to make it easier for consumers to find fresh
+agricultural products directly from local farmers while helping farmers reach
+customers without depending completely on middlemen.
+
+### Objectives
+
+1. Connect local farmers directly with consumers.
+2. Provide information about available crops and products.
+3. Display crop prices clearly.
+4. Provide farmer contact information.
+5. Help consumers find farmers based on location.
+6. Reduce dependency on intermediaries.
+7. Make local agricultural products easier to discover.
+
+### Benefits
+
+**Farmers:** better access to local customers, direct communication, improved
+product visibility, less dependence on intermediaries, and fairer prices.
+
+**Consumers:** easy access to local produce, price comparison, availability
+information, nearby farms, and direct contact with farmers.
