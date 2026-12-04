@@ -5,14 +5,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import __version__
 from .config import settings
-from .database import Base, engine
 from .routers import auth, farmers, products
 from .seed import seed_if_empty
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    Base.metadata.create_all(bind=engine)
+    # Database schema is managed by Alembic migrations.
+    # Run `alembic upgrade head` before starting the app on a new database.
     if settings.seed_on_start:
         seed_if_empty()
     yield

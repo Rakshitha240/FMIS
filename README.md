@@ -42,7 +42,8 @@ full-stack scaffold (December 2026).
   replaced before production.
 - Cookie settings (`COOKIE_SECURE`, `COOKIE_SAMESITE`) must be reviewed before
   deploying to a non-localhost or cross-origin environment.
-- No automated test suite or database migrations yet.
+- No automated test suite yet. Database schema changes are managed with Alembic
+  migrations (see backend setup below).
 
 ---
 
@@ -115,6 +116,7 @@ py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env
+alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
@@ -125,10 +127,33 @@ On macOS/Linux use `python3 -m venv .venv`, `source .venv/bin/activate`, and
 - Interactive docs: <http://127.0.0.1:8000/docs>
 - Health check: <http://127.0.0.1:8000/api/health>
 
-Database tables are created automatically on first start. Demo data seeding is
-**disabled by default** because it creates known development credentials. To seed
-manually, run `python -m app.seed`. For local development only, you can opt in to
-automatic seeding by setting `SEED_ON_START=true` in `backend/.env`.
+Apply database migrations before starting the API (run from `backend/`):
+
+```powershell
+alembic upgrade head
+```
+
+If you have an existing local database that was created before Alembic was
+introduced (for example, an older `fmis.db` created by `create_all()`), do
+**not** run `upgrade` against it blindly. Mark the current schema as migrated
+once, then use normal migrations going forward:
+
+```powershell
+alembic stamp head
+```
+
+For future schema changes, update the SQLAlchemy models and generate/review a
+migration:
+
+```powershell
+alembic revision --autogenerate -m "describe change"
+alembic upgrade head
+```
+
+Demo data seeding is **disabled by default** because it creates known development
+credentials. To seed manually (after migrations), run `python -m app.seed`. For
+local development only, you can opt in to automatic seeding by setting
+`SEED_ON_START=true` in `backend/.env`.
 
 Login sets a Secure, HttpOnly, SameSite session cookie. In development, open the
 frontend via `http://localhost:5173`; if you use a non-localhost HTTP host,
@@ -204,7 +229,8 @@ User 1 ── 0..1 Farmer 1 ── * Product
 
 1. **Tests:** pytest + httpx against an isolated SQLite database; add frontend
    smoke tests with Vitest.
-2. **Migrations:** introduce Alembic before changing the schema.
+2. **Migration discipline:** review every generated Alembic revision before
+   applying it, and keep schema changes in versioned migrations.
 3. **Production database:** move to PostgreSQL via `DATABASE_URL`.
 4. **Security:** rotate `SECRET_KEY`, shorten token lifetime, add refresh tokens,
    rate-limit login, enforce HTTPS, and keep `COOKIE_SECURE` enabled with the
