@@ -157,7 +157,7 @@ CORS setup is needed in development.
 | `POST` | `/api/auth/register` | Public | Register consumer or farmer |
 | `POST` | `/api/auth/login` | Public | Form login (`username` = email) |
 | `GET` | `/api/auth/me` | Bearer | Current user |
-| `GET` | `/api/products` | Public | List/search (`search`, `category`, `farmer_id`) |
+| `GET` | `/api/products` | Public | List/search (`search`, `category`, `farmer_id`, `skip`, `limit`) |
 | `GET` | `/api/products/categories` | Public | Distinct categories |
 | `GET` | `/api/products/{id}` | Public | Product details |
 | `POST` | `/api/products` | Farmer | Create listing |
@@ -170,6 +170,9 @@ CORS setup is needed in development.
 
 Auth uses `Authorization: Bearer <token>`. Login expects
 `application/x-www-form-urlencoded` with `username` and `password`.
+
+Product listing pagination accepts `skip` from `0` to `100000` and `limit`
+from `1` to `200` (default `100`). Invalid pagination values return `422`.
 
 ---
 

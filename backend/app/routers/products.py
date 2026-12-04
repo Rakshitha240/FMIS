@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
@@ -9,33 +11,47 @@ from ..schemas import ProductCreate, ProductRead, ProductUpdate
 
 router = APIRouter(prefix="/api/products", tags=["products"])
 
+DEFAULT_LIMIT = 100
+MAX_LIMIT = 200
+MAX_SKIP = 100_000
+MAX_SEARCH_LENGTH = 120
+MAX_CATEGORY_LENGTH = 60
+
 
 @router.get("", response_model=list[ProductRead])
 def list_products(
-    search: str | None = None,
-    category: str | None = None,
-    farmer_id: int | None = None,
-    skip: int = 0,
-    limit: int = 100,
+    search: Annotated[str | None, Query(max_length=MAX_SEARCH_LENGTH)] = None,
+    category: Annotated[str | None, Query(max_length=MAX_CATEGORY_LENGTH)] = None,
+    farmer_id: Annotated[int | None, Query(ge=1)] = None,
+    skip: Annotated[int, Query(ge=0, le=MAX_SKIP)] = 0,
+    limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = DEFAULT_LIMIT,
     db: Session = Depends(get_db),
 ) -> list[Product]:
     query = select(Product).options(selectinload(Product.farmer))
 
     if search:
-        term = f"%{search.strip()}%"
-        query = query.where(
-            or_(
-                Product.name.ilike(term),
-                Product.category.ilike(term),
-                Product.description.ilike(term),
+        search_term = search.strip()
+        if search_term:
+            term = f"%{search_term}%"
+            query = query.where(
+                or_(
+                    Product.name.ilike(term),
+                    Product.category.ilike(term),
+                    Product.description.ilike(term),
+                )
             )
-        )
     if category:
-        query = query.where(Product.category == category)
-    if farmer_id:
+        category_value = category.strip()
+        if category_value:
+            query = query.where(Product.category == category_value)
+    if farmer_id is not None:
         query = query.where(Product.farmer_id == farmer_id)
 
-    query = query.order_by(Product.created_at.desc()).offset(skip).limit(min(limit, 200))
+    query = (
+        query.order_by(Product.created_at.desc(), Product.id.desc())
+        .offset(skip)
+        .limit(limit)
+    )
     return list(db.scalars(query).all())
 
 
