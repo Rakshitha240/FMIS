@@ -123,8 +123,10 @@ On macOS/Linux use `python3 -m venv .venv`, `source .venv/bin/activate`, and
 - Interactive docs: <http://127.0.0.1:8000/docs>
 - Health check: <http://127.0.0.1:8000/api/health>
 
-The database tables and demo data are created automatically on first start. To
-seed manually, run `python -m app.seed`.
+Database tables are created automatically on first start. Demo data seeding is
+**disabled by default** because it creates known development credentials. To seed
+manually, run `python -m app.seed`. For local development only, you can opt in to
+automatic seeding by setting `SEED_ON_START=true` in `backend/.env`.
 
 ### 2. Frontend
 
@@ -137,7 +139,7 @@ npm run dev
 Open <http://localhost:5173>. Vite proxies `/api` requests to the backend, so no
 CORS setup is needed in development.
 
-### Demo accounts
+### Demo accounts (after seeding)
 
 | Role | Email | Password |
 | --- | --- | --- |
