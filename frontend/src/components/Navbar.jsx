@@ -5,9 +5,14 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  function handleLogout() {
-    logout();
-    navigate("/");
+  async function handleLogout() {
+    try {
+      await logout();
+    } catch {
+      // AuthContext clears local state even if the backend call fails.
+    } finally {
+      navigate("/");
+    }
   }
 
   return (

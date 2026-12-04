@@ -2,6 +2,7 @@ import base64
 import hashlib
 import hmac
 import os
+import secrets
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -9,6 +10,11 @@ import jwt
 from .config import settings
 
 PBKDF2_ITERATIONS = 260_000
+
+
+def generate_csrf_token() -> str:
+    """Create a random double-submit CSRF token."""
+    return secrets.token_urlsafe(32)
 
 
 def hash_password(password: str) -> str:

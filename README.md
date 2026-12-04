@@ -24,7 +24,7 @@ full-stack scaffold (December 2026).
 | Original static homepage prototype (`index.html`) | ✅ Preserved for reference |
 | Python REST API | ✅ Working |
 | Database models + demo seed data | ✅ Working |
-| Registration / login (JWT) | ✅ Working |
+| Registration / login (JWT in HttpOnly cookie) | ✅ Working |
 | Product browsing, search, category filters | ✅ Working |
 | Farmer dashboard + product CRUD | ✅ Working |
 | Responsive React UI | ✅ Working |
@@ -40,6 +40,8 @@ full-stack scaffold (December 2026).
   is now `frontend/`.
 - Authentication uses a development secret and local SQLite database. Both must be
   replaced before production.
+- Cookie settings (`COOKIE_SECURE`, `COOKIE_SAMESITE`) must be reviewed before
+  deploying to a non-localhost or cross-origin environment.
 - No automated test suite or database migrations yet.
 
 ---
@@ -58,7 +60,7 @@ full-stack scaffold (December 2026).
 | Validation | **Pydantic v2** | Request/response schemas |
 | ORM | **SQLAlchemy 2** | Database models and queries |
 | Database | **SQLite** (dev) → **PostgreSQL** (prod) | Persistent storage |
-| Auth | **JWT (PyJWT) + PBKDF2-SHA256** | Stateless login, password hashing |
+| Auth | **JWT in HttpOnly cookie + CSRF + PBKDF2-SHA256** | Session cookie, password hashing |
 | API docs | **Swagger UI / ReDoc** (built into FastAPI) | Interactive endpoint docs |
 
 **Recommended production additions:** PostgreSQL, Alembic migrations, Docker,
@@ -126,6 +128,10 @@ On macOS/Linux use `python3 -m venv .venv`, `source .venv/bin/activate`, and
 The database tables and demo data are created automatically on first start. To
 seed manually, run `python -m app.seed`.
 
+Login sets a Secure, HttpOnly, SameSite session cookie. In development, open the
+frontend via `http://localhost:5173`; if you use a non-localhost HTTP host,
+set `COOKIE_SECURE=false` in `backend/.env` for local development only.
+
 ### 2. Frontend
 
 ```powershell
@@ -154,20 +160,26 @@ CORS setup is needed in development.
 | `GET` | `/api/health` | Public | Health check |
 | `POST` | `/api/auth/register` | Public | Register consumer or farmer |
 | `POST` | `/api/auth/login` | Public | Form login (`username` = email) |
-| `GET` | `/api/auth/me` | Bearer | Current user |
+| `POST` | `/api/auth/logout` | Cookie | End the current session |
+| `GET` | `/api/auth/me` | Cookie | Current user |
 | `GET` | `/api/products` | Public | List/search (`search`, `category`, `farmer_id`) |
 | `GET` | `/api/products/categories` | Public | Distinct categories |
 | `GET` | `/api/products/{id}` | Public | Product details |
-| `POST` | `/api/products` | Farmer | Create listing |
-| `PATCH` | `/api/products/{id}` | Farmer (owner) | Update listing |
-| `DELETE` | `/api/products/{id}` | Farmer (owner) | Delete listing |
+| `POST` | `/api/products` | Farmer (cookie + CSRF) | Create listing |
+| `PATCH` | `/api/products/{id}` | Farmer (cookie + CSRF) | Update listing |
+| `DELETE` | `/api/products/{id}` | Farmer (owner, cookie + CSRF) | Delete listing |
 | `GET` | `/api/farmers` | Public | List farms and their produce |
 | `GET` | `/api/farmers/{id}` | Public | Farm details |
-| `GET` | `/api/farmers/me` | Farmer | Own farm profile |
-| `GET` | `/api/farmers/me/products` | Farmer | Own listings |
+| `GET` | `/api/farmers/me` | Farmer (cookie) | Own farm profile |
+| `GET` | `/api/farmers/me/products` | Farmer (cookie) | Own listings |
 
-Auth uses `Authorization: Bearer <token>`. Login expects
-`application/x-www-form-urlencoded` with `username` and `password`.
+Auth uses a Secure, HttpOnly, SameSite cookie set by login/register. State-changing
+cookie-authenticated requests must send `X-CSRF-Token` matching the readable
+`fmis_csrf` cookie (override with `VITE_CSRF_COOKIE` / `VITE_CSRF_HEADER` if the
+backend names are changed); the frontend does this automatically. Login expects
+`application/x-www-form-urlencoded` with `username` and `password`. Existing
+Bearer tokens are still accepted by the API for compatibility, but login no
+longer returns a token in the response body.
 
 ---
 
@@ -193,7 +205,8 @@ User 1 ── 0..1 Farmer 1 ── * Product
 2. **Migrations:** introduce Alembic before changing the schema.
 3. **Production database:** move to PostgreSQL via `DATABASE_URL`.
 4. **Security:** rotate `SECRET_KEY`, shorten token lifetime, add refresh tokens,
-   rate-limit login, and enforce HTTPS.
+   rate-limit login, enforce HTTPS, and keep `COOKIE_SECURE` enabled with the
+   correct `COOKIE_SAMESITE` setting for the deployment origin.
 5. **Features:** shopping enquiries/orders, farmer messaging, image uploads,
    map-based search, ratings, and price history.
 6. **Deployment:** containerise both apps, serve the built frontend through a CDN

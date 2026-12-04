@@ -1,14 +1,17 @@
 const BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
-const TOKEN_KEY = "fmis_token";
+const CSRF_COOKIE = import.meta.env.VITE_CSRF_COOKIE || "fmis_csrf";
+const CSRF_HEADER = import.meta.env.VITE_CSRF_HEADER || "X-CSRF-Token";
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
-export const getToken = () => localStorage.getItem(TOKEN_KEY);
+function getCsrfToken() {
+  const cookie = document.cookie
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${CSRF_COOKIE}=`));
+  return cookie ? decodeURIComponent(cookie.slice(CSRF_COOKIE.length + 1)) : null;
+}
 
-export const setToken = (token) => {
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  else localStorage.removeItem(TOKEN_KEY);
-};
-
-async function request(path, { method = "GET", body, form = false, auth = true } = {}) {
+async function request(path, { method = "GET", body, form = false } = {}) {
   const headers = {};
   if (body !== undefined) {
     headers["Content-Type"] = form
@@ -16,14 +19,16 @@ async function request(path, { method = "GET", body, form = false, auth = true }
       : "application/json";
   }
 
-  const token = getToken();
-  if (auth && token) headers.Authorization = `Bearer ${token}`;
+  if (!SAFE_METHODS.has(method.toUpperCase())) {
+    const csrfToken = getCsrfToken();
+    if (csrfToken) headers[CSRF_HEADER] = csrfToken;
+  }
 
   const response = await fetch(`${BASE}${path}`, {
     method,
     headers,
-    body:
-      body === undefined ? undefined : form ? body : JSON.stringify(body),
+    body: body === undefined ? undefined : form ? body : JSON.stringify(body),
+    credentials: "include",
   });
 
   if (!response.ok) {
@@ -37,7 +42,6 @@ async function request(path, { method = "GET", body, form = false, auth = true }
     } catch {
       // Response was not JSON; keep the generic message.
     }
-    if (response.status === 401) setToken(null);
     throw new Error(message);
   }
 
@@ -46,7 +50,7 @@ async function request(path, { method = "GET", body, form = false, auth = true }
 }
 
 export const api = {
-  health: () => request("/api/health", { auth: false }),
+  health: () => request("/api/health"),
 
   listProducts(params = {}) {
     const query = new URLSearchParams();
@@ -56,16 +60,16 @@ export const api = {
       }
     }
     const qs = query.toString();
-    return request(`/api/products${qs ? `?${qs}` : ""}`, { auth: false });
+    return request(`/api/products${qs ? `?${qs}` : ""}`);
   },
 
-  categories: () => request("/api/products/categories", { auth: false }),
+  categories: () => request("/api/products/categories"),
 
-  getProduct: (id) => request(`/api/products/${id}`, { auth: false }),
+  getProduct: (id) => request(`/api/products/${id}`),
 
-  listFarmers: () => request("/api/farmers", { auth: false }),
+  listFarmers: () => request("/api/farmers"),
 
-  getFarmer: (id) => request(`/api/farmers/${id}`, { auth: false }),
+  getFarmer: (id) => request(`/api/farmers/${id}`),
 
   myFarm: () => request("/api/farmers/me"),
 
@@ -77,7 +81,6 @@ export const api = {
       method: "POST",
       body: form,
       form: true,
-      auth: false,
     });
   },
 
@@ -85,9 +88,10 @@ export const api = {
     return request("/api/auth/register", {
       method: "POST",
       body: payload,
-      auth: false,
     });
   },
+
+  logout: () => request("/api/auth/logout", { method: "POST" }),
 
   me: () => request("/api/auth/me"),
 

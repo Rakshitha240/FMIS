@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { api, getToken, setToken } from "../api.js";
+import { api } from "../api.js";
 
 const AuthContext = createContext(null);
 
@@ -10,18 +10,12 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let active = true;
 
-    if (!getToken()) {
-      setLoading(false);
-      return undefined;
-    }
-
     api
       .me()
       .then((profile) => {
         if (active) setUser(profile);
       })
       .catch(() => {
-        setToken(null);
         if (active) setUser(null);
       })
       .finally(() => {
@@ -35,21 +29,22 @@ export function AuthProvider({ children }) {
 
   async function login(email, password) {
     const data = await api.login(email, password);
-    setToken(data.access_token);
     setUser(data.user);
     return data.user;
   }
 
   async function register(payload) {
     const data = await api.register(payload);
-    setToken(data.access_token);
     setUser(data.user);
     return data.user;
   }
 
-  function logout() {
-    setToken(null);
-    setUser(null);
+  async function logout() {
+    try {
+      await api.logout();
+    } finally {
+      setUser(null);
+    }
   }
 
   return (

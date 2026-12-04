@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,6 +18,13 @@ class Settings(BaseSettings):
     access_token_minutes: int = 60 * 24
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     seed_on_start: bool = True
+
+    auth_cookie_name: str = "fmis_session"
+    csrf_cookie_name: str = "fmis_csrf"
+    csrf_header_name: str = "X-CSRF-Token"
+    cookie_path: str = "/"
+    cookie_secure: bool = True
+    cookie_samesite: Literal["lax", "strict", "none"] = "lax"
 
     @property
     def cors_origin_list(self) -> list[str]:
